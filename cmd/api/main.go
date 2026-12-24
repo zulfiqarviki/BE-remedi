@@ -41,6 +41,7 @@ func main() {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /products", h.GetProducts)
 	mux.HandleFunc("GET /orders/{id}", h.GetOrderByID)
+	mux.HandleFunc("POST /orders", h.CreateOrder)
 
 	log.Printf("server berjalan di :%s", port)
 	if err := http.ListenAndServe(":"+port, mux); err != nil {

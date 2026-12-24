@@ -25,3 +25,10 @@ func (s *StoreService) GetOrder(ctx context.Context, id int) (model.Order, error
 	}
 	return s.repo.GetOrderByID(ctx, id)
 }
+
+func (s *StoreService) CreateOrder(ctx context.Context, req model.CreateOrderRequest) (model.Order, error) {
+	if req.ProductID <= 0 || req.Quantity <= 0 {
+		return model.Order{}, model.ErrInvalidInput
+	}
+	return s.repo.CreateOrder(ctx, req.ProductID, req.Quantity)
+}

@@ -6,22 +6,28 @@ import (
 )
 
 var (
-	ErrNotFound     = errors.New("data tidak ditemukan")
-	ErrInvalidInput = errors.New("input tidak valid")
+	ErrNotFound          = errors.New("data tidak ditemukan")
+	ErrInvalidInput      = errors.New("input tidak valid")
+	ErrInsufficientStock = errors.New("stok tidak mencukupi")
 )
 
 type Product struct {
-	ID int `json:"id"`
-	Name string `json:"name"`
-	Price int `json:"price"`
-	Stock int `json:"stock"`
+	ID        int       `json:"id"`
+	Name      string    `json:"name"`
+	Price     int       `json:"price"`
+	Stock     int       `json:"stock"`
 	CreatedAt time.Time `json:"created_at"`
 }
 
 type Order struct {
-	ID int `json:"id"`
+	ID         int       `json:"id"`
+	ProductID  int       `json:"product_id"`
+	Quantity   int       `json:"quantity"`
+	TotalPrice int       `json:"total_price"`
+	CreatedAt  time.Time `json:"created_at"`
+}
+
+type CreateOrderRequest struct {
 	ProductID int `json:"product_id"`
-	Quantity int `json:"quantity"`
-	TotalPrice int `json:"total_price"`
-	CreatedAt time.Time `json:"created_at"`
+	Quantity  int `json:"quantity"`
 }

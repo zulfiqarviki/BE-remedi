@@ -51,3 +51,50 @@ func (r *StoreRepository) GetOrderByID(ctx context.Context, id int) (model.Order
 	}
 	return o, nil
 }
+
+func (r *StoreRepository) CreateOrder(ctx context.Context, productID, quantity int) (model.Order, error) {
+	tx, err := r.pool.Begin(ctx)
+	if err != nil {
+		return model.Order{}, err
+	}
+	defer tx.Rollback(ctx)
+
+	var price, stock int
+	err = tx.QueryRow(ctx,
+		`SELECT price, stock FROM products WHERE id = $1 FOR UPDATE`,
+		productID,
+	).Scan(&price, &stock)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return model.Order{}, model.ErrNotFound
+		}
+		return model.Order{}, err
+	}
+
+	if stock < quantity {
+		return model.Order{}, model.ErrInsufficientStock
+	}
+
+	_, err = tx.Exec(ctx,
+		`UPDATE products SET stock = stock - $1 WHERE id = $2`,
+		quantity, productID,
+	)
+	if err != nil {
+		return model.Order{}, err
+	}
+
+	totalPrice := price * quantity
+	var order model.Order
+	err = tx.QueryRow(ctx,
+		`INSERT INTO orders (product_id, quantity, total_price) VALUES ($1, $2, $3) RETURNING id, product_id, quantity, total_price, created_at`,
+		productID, quantity, totalPrice,
+	).Scan(&order.ID, &order.ProductID, &order.Quantity, &order.TotalPrice, &order.CreatedAt)
+	if err != nil {
+		return model.Order{}, err
+	}
+
+	if err := tx.Commit(ctx); err != nil {
+		return model.Order{}, err
+	}
+	return order, nil
+}
